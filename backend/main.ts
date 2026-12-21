@@ -417,7 +417,7 @@ async function handleImage(u) {
   } catch (e) { return new Response("image fetch failed", { status: 502, headers: CORS }); }
 }
 
-Deno.serve({ port: Number(Deno.args[0] || 8000) }, async (req) => {
+export async function handleRequest(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "GET") return fail("Method not allowed", 405);
   const u = new URL(req.url);
@@ -431,4 +431,9 @@ Deno.serve({ port: Number(Deno.args[0] || 8000) }, async (req) => {
   } catch (e) {
     return json({ error: String(e?.message || e) }, 500);
   }
-});
+}
+
+// Deno local / Deno Deploy entry. On Vercel the Node adapter calls handleRequest directly.
+if (typeof Deno !== "undefined" && Deno.serve) {
+  Deno.serve({ port: Number(Deno.args[0] || 8000) }, handleRequest);
+}
