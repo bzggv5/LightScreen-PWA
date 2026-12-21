@@ -1,5 +1,5 @@
 /* 轻幕 PWA service worker: app-shell cache only; API traffic is always live. */
-const CACHE = "lightscreen-pwa-shell-v3";
+const CACHE = "lightscreen-pwa-shell-v4";
 const ASSETS = [
   "./",
   "./index.html",
