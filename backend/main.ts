@@ -1,5 +1,5 @@
 // @ts-nocheck
-// LightScreen PWA API — runs on Deno Deploy (no dependencies, no keys).
+// LightScreen PWA API — shared handler for local Deno and Vercel Node (no dependencies, no keys).
 // It only reads the built-in public catalog endpoints and Douban/Bilibili rankings.
 import sourceData from "../sources.json" with { type: "json" };
 
@@ -422,7 +422,7 @@ export async function handleRequest(req: Request): Promise<Response> {
   if (req.method !== "GET") return fail("Method not allowed", 405);
   const u = new URL(req.url);
   try {
-    if (u.pathname === "/health") return json({ ok: true, sources: SOURCES.length, cache: memory.size });
+    if (u.pathname === "/health" || u.pathname === "/api/health") return json({ ok: true, sources: SOURCES.length, cache: memory.size });
     if (u.pathname === "/api/rank") return await handleRank(u);
     if (u.pathname === "/api/search") return await handleSearch(u);
     if (u.pathname === "/api/detail") return await handleDetail(u);

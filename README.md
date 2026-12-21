@@ -2,8 +2,11 @@
 
 轻幕的“添加到主屏幕”版本。它不经过 IPA 签名，因此**没有 7 天签名过期**；在 iPad 的 Safari 里打开后，分享 → 添加到主屏幕，就会像独立 App 一样全屏启动。
 
-- 前端：GitHub Pages（静态 HTML/CSS/JS，无构建步骤）
-- 后端：`backend/main.ts`，部署在 Deno Deploy 免费套餐作为 heat/search API 同源代理
+- **立即使用：** https://lightscreen-pwa.vercel.app/ （Vercel Production）
+- **GitHub Pages：** https://bzggv5.github.io/LightScreen-PWA/
+- 前端：GitHub Pages 静态 HTML/CSS/JS，无构建步骤
+- 后端：Vercel Node Function（`api/index.ts` 自包含单文件），同源 `/api/rank`、`/api/search`、`/api/detail`、`/api/image`
+- GitHub main 更新后，Vercel 自动从 main 重新部署生产版本
 - 数据：49 个内置片源来自 Android 1.3.4 的 `SourceImport.SOURCES`
 
 ## 限制
@@ -23,15 +26,18 @@ deno run --allow-net --allow-read backend/main.ts
 
 ## 上线
 
-1. GitHub Pages 发布根目录：`bash` 或 GitHub 设置 → Pages → Deploy from a branch → `main` / root。
-2. `deno deploy` 或 `deployctl deploy backend/main.ts` 部署到对应的 `https://lightscreen-pwa-api.deno.dev`。
-3. 更新 `config.js` 的线上 apiBase。
-4. Safari 打开 GitHub Pages URL → 分享 → 添加到主屏幕。
+1. GitHub Pages：Deploy from a branch → `main` / root。
+2. Vercel：项目 `lightscreen-pwa` 已连接 GitHub `bzggv5/LightScreen-PWA` main 分支，push 后自动生产部署。
+3. `config.js` 线上 apiBase 为 `https://lightscreen-pwa.vercel.app`。
+4. Safari 打开上面的 HTTPS 地址 → 分享 → 添加到主屏幕。
+
+>`api/index.ts` 是给 Vercel 的**自包含单文件**：包含共享 handler、49 源数据和 Node 适配器。
+>改动 `backend/main.ts` 或 `sources.json` 后，需要把它们同步进 `api/index.ts`（不能用外部 `.ts` import：Vercel 打包会漏掉）。
 
 ## 功能
 
 - 豆瓣/B站国内热榜，分类筛选、海报网格
-- 多片源启用/关闭，并发热门片名搜索（6 个/批）
+- 多片源启用/关闭，并发热门片名搜索（每批最多 10 个，后端单次上限 12）
 - 详情集数/线路解析
 - Safari 原生播放（HLS/MP4），保存观看进度与历史、收藏
 - SRT → VTT 转换，VTT 字幕轨，按影片+集保存本地字幕

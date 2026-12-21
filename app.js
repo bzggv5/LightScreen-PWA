@@ -123,7 +123,7 @@ function posterSrc(url) {
   url = String(url || "").trim();
   if (!url) return "";
   if (url.startsWith("//")) url = "https:" + url;
-  if (url.startsWith("http://")) return API + "/api/image?url=" + encodeURIComponent(url);
+  if (url.startsWith("http://") || url.startsWith("https://")) return API + "/api/image?url=" + encodeURIComponent(url);
   return url;
 }
 function posterImg(item, cls = "poster") {
@@ -131,12 +131,7 @@ function posterImg(item, cls = "poster") {
   wrap.append(h("div", { class: "poster-fallback" }, (item.title || "影").slice(0, 1)));
   if (item.poster) {
     const img = h("img", { alt: "", loading: "lazy", decoding: "async", src: posterSrc(item.poster) });
-    img.addEventListener("error", () => {
-      if (img.dataset.retried) { img.remove(); return; }
-      img.dataset.retried = "1";
-      if (item.poster.startsWith("https://")) img.src = API + "/api/image?url=" + encodeURIComponent(item.poster);
-      else img.remove();
-    });
+    img.addEventListener("error", () => img.remove());
     wrap.prepend(img);
   }
   return wrap;
